@@ -56,7 +56,7 @@ class RouteLockTests(TestCase):
         self.assertContains(response, 'data-testid="unit-2"')
         self.assertNotContains(response, 'data-testid="unit-2-locked"')
         self.assertContains(response, 'Empezar el curso')
-        self.assertContains(response, 'https://www.youtube.com/embed/oenccSeGGPA')
+        self.assertContains(response, 'https://www.youtube.com/embed/Qf77s-X3rog')
 
     def test_progress_endpoint_reports_unlocked_unit(self):
         _complete(self.client, unit_slugs(UNIT_BY_NUMBER[1]))

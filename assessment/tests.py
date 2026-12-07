@@ -84,7 +84,7 @@ class BankTests(TestCase):
                     self.assertEqual(len(set(kinds)), 3)
                 self.assertEqual(len({e['id'] for e in plan}), len(plan))
                 self.assertTrue(all(BANK[e['id']]['topic'] in info['topics'] for e in plan))
-            if len(engine.compose(key)) > 1:
+            if sum(1 for count in info['mix'] if count > 0) > 1:
                 self.assertGreater(len(sequences), 1, key)
 
 
