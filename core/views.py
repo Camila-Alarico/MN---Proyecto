@@ -34,12 +34,8 @@ def theory(request):
 
 
 def course_progress(request):
-    from assessment.scoring import course_score
     from temario.views import units_context
-    score = course_score(request.user, request.session.session_key)
-    by_unit = {row['number']: row for row in score['units']}
-    units = [{**unit, 'score': by_unit[unit['number']]} for unit in units_context(request)]
-    return render(request, 'core/course_progress.html', {'units': units, 'score': score})
+    return render(request, 'core/course_progress.html', {'units': units_context(request)})
 
 
 def search(request):

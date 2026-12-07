@@ -2,7 +2,7 @@
 {% block title %}Ejercicios de {{ selected_topic_title|default:"métodos numéricos" }} · NumLearn{% endblock %}
 {% block scripts %}<script type="module" src="{% static 'js/nonlinear/activity.js' %}"></script>{% endblock %}
 {% block content %}
-<header class="study-heading compact"><span class="eyebrow">EJERCICIOS GUIADOS{% if selected_topic_title %} · {{ selected_topic_title|upper }}{% endif %}</span><h1>{% if selected_topic_title %}Práctica de {{ selected_topic_title|lower }}{% else %}Práctica por temas{% endif %}</h1><p>Identifica los datos, calcula cada paso y explica tu resultado. Puedes volver a la lección sin perder tu avance.</p></header>
+<header class="study-heading compact"><span class="eyebrow">EJERCICIOS GUIADOS{% if selected_topic_title %} · {{ selected_topic_title|upper }}{% endif %}</span><h1>{% if selected_topic_title %}Practica {{ selected_topic_title|lower }}{% else %}Práctica por temas{% endif %}</h1><p>Identifica los datos, calcula cada paso y explica tu resultado. Puedes volver a la lección sin perder tu avance.</p></header>
 <div id="activity" data-mode="practice" data-topic="{{ selected_topic|default:'' }}" data-scope="{% if errors_focus %}errores{% else %}modulo{% endif %}" data-endpoint="/api/nonlinear/learning/practice/">
 <section id="activity-start" aria-label="Elige una práctica">
   <ol class="practice-route" aria-label="Pasos de cada ejercicio"><li>Comprender</li><li>{% if errors_focus %}Elegir la medida{% else %}Elegir el método{% endif %}</li><li>Preparar los datos</li><li>Calcular</li><li>Comprobar</li></ol>

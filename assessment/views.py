@@ -30,13 +30,19 @@ def _own_attempt(request, data):
     return attempt
 
 
+def scope_locks(request):
+    """Compatibilidad con versiones anteriores: todos los alcances están disponibles."""
+    return {key: [] for key in engine.SCOPES}
+
+
 def page(request, default_scope='curso'):
     """Autoevaluación del curso. `default_scope` permite que cada módulo la abra con su alcance."""
     scope = request.GET.get('alcance')
     scope = scope if scope in engine.SCOPES else default_scope
     _session_key(request)
+    cards = [{**card, 'missing': [], 'locked': False} for card in engine.scope_cards()]
     return render(request, 'assessment/page.html', {
-        'scopes': engine.scope_cards(), 'scope': scope,
+        'scopes': cards, 'scope': scope, 'scope_locked': False,
         'pass_percent': round(engine.PASS_RATIO * 100),
     })
 
@@ -49,6 +55,8 @@ def api(request, data):
 
     if action == 'start':
         scope = data.get('scope')
+        if scope not in engine.SCOPES:
+            raise MathInputError('Elige un alcance válido para la evaluación.')
         name = (request.user.get_full_name() or request.user.get_username()
                 if request.user.is_authenticated else 'Estudiante')
         request.session.pop(away_key, None)
@@ -92,6 +100,16 @@ def api(request, data):
         state = engine.attempt_view(fresh)
         state['restarted'] = True
         return state
+
+    if action == 'exit':
+        attempt = _own_attempt(request, data)
+        attempt.delete()
+        request.session.pop(away_key, None)
+        return {'success': True, 'redirect': '/evaluacion/'}
+
+    if action == 'skip':
+        attempt = _own_attempt(request, data)
+        return engine.skip_question(attempt)
 
     if action == 'leave':
         attempt = _own_attempt(request, data)

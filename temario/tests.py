@@ -31,10 +31,16 @@ class CatalogTests(TestCase):
 
 class PageTests(TestCase):
     def test_index_separates_units_and_links_every_content(self):
+        """Con la ruta lineal, el índice enlaza los temas de las unidades abiertas y lista los de las bloqueadas."""
         response = self.client.get('/')
         for unit in UNITS:
             self.assertContains(response, f'id="unidad-{unit["number"]}"')
             self.assertContains(response, unit['title'])
+        self.assertContains(response, 'href="/ecuaciones-no-lineales/errores/"')
+        self.assertContains(response, 'Métodos de Runge-Kutta')
+        for number in range(2, 8):
+            self.client.post(f'/temario/unidad/{number}/desbloquear/')
+        response = self.client.get('/')
         self.assertContains(response, 'href="/temario/runge-kutta/"')
         self.assertContains(response, 'href="/ecuaciones-no-lineales/biseccion/"')
         self.assertContains(response, 'href="/sistemas-lineales/gauss-seidel/"')

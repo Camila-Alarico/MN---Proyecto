@@ -215,6 +215,7 @@ class RoutingAndPagesTests(TestCase):
         self.assertRedirects(r, '/sistemas-lineales/eliminacion-gaussiana/', status_code=301, fetch_redirect_response=False)
 
     def test_section_is_part_of_the_same_navigation(self):
+        self.client.post('/temario/unidad/4/desbloquear/')  # la ruta lineal abre la unidad 4 bajo demanda
         home = self.client.get('/')
         self.assertContains(home, 'href="/sistemas-lineales/eliminacion-gaussiana/"')
         self.assertContains(home, 'href="/#unidad-4"')

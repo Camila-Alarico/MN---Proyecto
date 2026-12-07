@@ -71,5 +71,3 @@ body:has(.temario-hero), body:has(.course-progress-units) { background:#f7f8fc; 
 .errors-lesson .error-concept-cards { margin:0; }
 .errors-lesson .lesson-header h1 { font-size:30px; }
 @media(max-width:850px) { .errors-example-grid { grid-template-columns:1fr; } }
-.sidebar .sidebar-score { display:block; margin:0 12px 10px; padding:6px 10px; border-radius:6px; background:#ffffff12; color:#d6def0; font-size:.75rem; }
-.sidebar .sidebar-score:hover { background:#ffffff1c; text-decoration:none; }

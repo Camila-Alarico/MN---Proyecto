@@ -1,0 +1,18 @@
+{% if video %}
+<section class="unit-video{% if not video.youtube_id %} is-pending{% endif %}" aria-labelledby="video-title-{{ unit.number }}" data-testid="unit-{{ unit.number }}-video">
+  <div class="unit-video-copy">
+    <span class="eyebrow">CASO REAL · ¿DÓNDE SE USA ESTO?</span>
+    <h3 id="video-title-{{ unit.number }}">{{ video.title }}</h3>
+    <p>{{ video.case }}</p>
+    {% if video.youtube_id %}<a class="video-external" href="https://www.youtube.com/watch?v={{ video.youtube_id }}{% if video.start %}&t={{ video.start }}s{% endif %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir el video en YouTube</a>
+    {% else %}<span class="video-pending"><i class="bi bi-camera-video" aria-hidden="true"></i> Video próximamente</span>{% endif %}
+  </div>
+  <div class="unit-video-frame">
+    {% if video.youtube_id %}
+    <iframe src="https://www.youtube.com/embed/{{ video.youtube_id }}{% if video.start %}?start={{ video.start }}{% endif %}" title="Video introductorio: {{ video.title }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    {% else %}
+    <div class="video-placeholder" aria-hidden="true"><span class="video-play"><i class="bi bi-play-fill"></i></span><span class="video-placeholder-title">Unidad {{ unit.number|stringformat:'02d' }} · {{ unit.title }}</span></div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}Autoevaluación · Unidad {{ unit.number }} · NumLearn{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/temario/unit-quiz.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="unit-quiz unit-accent-{{ unit.accent }}" data-testid="unit-quiz">
+<nav class="course-location" aria-label="Ubicación en el curso"><a href="{% url 'home' %}">Curso</a><span aria-hidden="true">/</span><a href="{{ unit_url }}">Unidad {{ unit.number }} · {{ unit.title }}</a><span aria-hidden="true">/</span><span aria-current="page">Autoevaluación</span></nav>
+<header class="method-header lesson-header temario-header">
+  <div><span class="eyebrow unit-eyebrow"><span class="unit-dot" aria-hidden="true"></span>UNIDAD {{ unit.number|stringformat:'02d' }} · AUTOEVALUACIÓN</span><h1>{{ unit.title }}</h1><p>{{ questions|length }} preguntas tomadas de las lecciones de la unidad. Cada respuesta se corrige al instante; al final verás tu porcentaje.</p></div>
+</header>
+
+{% if gate.locked %}
+<section class="unit-locked quiz-gate" data-testid="unit-quiz-locked">
+  <div class="unit-locked-copy"><span class="lock-badge" aria-hidden="true"><i class="bi bi-lock-fill"></i></span>
+    <div><h3>Todavía no puedes autoevaluarte</h3><p>Primero abre cada tema de la unidad ({{ gate.opened }}/{{ gate.total }} abiertos). Te falta:</p>
+      <ul class="locked-topics">{% for title in gate.missing %}<li>{{ title }}</li>{% endfor %}</ul></div></div>
+  <a class="btn btn-primary" href="{{ unit_url }}">Ir a los temas de la unidad</a>
+</section>
+{% else %}
+<div class="quick-check unit-quiz-list" data-quick-check data-testid="unit-quiz-questions">{% for item in questions %}
+  <fieldset class="check-card" data-answer="{{ item.answer }}" style="--i:{{ forloop.counter0 }}"><legend><span class="check-number">{{ forloop.counter }}</span> {{ item.q }}</legend>
+    <p class="check-source"><a href="{{ item.url }}">{{ item.lesson }}</a></p>
+    <div class="check-options">{% for option in item.options %}<button type="button" class="check-option" data-index="{{ forloop.counter0 }}"><span class="check-letter" aria-hidden="true">{{ forloop.counter0|add:65|stringformat:'c' }}</span><span>{{ option }}</span><i class="check-icon bi" aria-hidden="true"></i></button>{% endfor %}</div>
+    <p class="check-feedback" role="status" aria-live="polite" hidden data-why="{{ item.why }}"></p></fieldset>{% endfor %}
+</div>
+<section class="quiz-result" id="quiz-result" hidden aria-live="polite" data-testid="unit-quiz-result">
+  <span class="quiz-result-ring" id="quiz-ring" style="--value:0"><strong id="quiz-percent">0%</strong></span>
+  <div><h2 id="quiz-title">Resultado</h2><p id="quiz-text"></p>
+    <p class="quiz-actions"><a class="btn btn-primary" href="{{ unit_url }}">Volver a la unidad</a> <button type="button" class="btn btn-light" id="quiz-retry">Intentar de nuevo</button></p></div>
+</section>
+<p class="quiz-progress" id="quiz-progress" role="status" aria-live="polite">0 de {{ questions|length }} respondidas</p>
+{% endif %}
+</div>
+{% endblock %}

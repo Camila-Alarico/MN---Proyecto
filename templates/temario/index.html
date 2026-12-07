@@ -3,35 +3,60 @@
 {% block content %}
 <div id="modules" data-testid="home-temario"></div>
 
-<header class="temario-hero">
-  <div><span class="eyebrow">CURSO COMPLETO / {{ units|length }} UNIDADES</span><h1>Métodos Numéricos</h1>
-    <p>Elige una unidad y un tema. Dentro de cada lección encontrarás su explicación, ejemplos y actividades disponibles.</p>
-    {% if next_entry %}<a class="btn btn-primary" href="{{ next_entry.url }}" data-testid="temario-continue">{% if finished_items %}Continuar{% else %}Empezar{% endif %}: {{ next_entry.title }}</a>{% else %}<span class="completion-chip is-done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> <span>Temario completado</span></span>{% endif %}
+<header class="route-hero" data-testid="route-hero">
+  <div class="route-hero-copy">
+    <span class="eyebrow">CURSO · {{ units|length }} UNIDADES</span>
+    <h1>Métodos Numéricos</h1>
+    <p>Explora libremente las unidades y sus temas en el orden que prefieras. Dentro de cada tema encontrarás teoría, ejercicios, simuladores y preguntas para comprobar lo aprendido.</p>
+    {% if next_entry %}
+    <a class="route-continue" href="{{ next_entry.url }}" data-testid="temario-continue">
+      <span class="route-continue-label">{% if finished_items %}Continuar donde lo dejaste{% else %}Empezar el curso{% endif %}</span>
+      <strong>{{ next_entry.title }}</strong>
+      <small>Unidad {{ next_entry.unit|stringformat:'02d' }}{% if current_unit %} · {{ current_unit.title }}{% endif %} · {{ current_unit.finished }}/{{ current_unit.total }} temas completados</small>
+      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+    </a>
+    {% else %}<span class="completion-chip is-done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> <span>Curso completado</span></span>{% endif %}
   </div>
-  <div class="temario-overall" role="img" aria-label="Avance total: {{ finished_items }} de {{ total_items }} contenidos">
-    <div class="overall-ring" style="--value:{{ overall_percent }}"><span><strong>{{ overall_percent }}%</strong><small>avance</small></span></div>
-    <p><strong>{{ finished_items }}</strong> de {{ total_items }} contenidos completados</p>
+  <div class="route-hero-stat" role="img" aria-label="Avance total: {{ finished_items }} de {{ total_items }} temas, {{ done_units }} de {{ units|length }} unidades completadas">
+    <span class="route-stat-number">{{ overall_percent }}<small>%</small></span>
+    <span class="route-stat-label">del curso completado</span>
+    <dl><div><dt>Unidades</dt><dd>{{ done_units }}/{{ units|length }}</dd></div><div><dt>Temas</dt><dd>{{ finished_items }}/{{ total_items }}</dd></div></dl>
   </div>
 </header>
 
-<nav class="unit-index" aria-label="Unidades del curso">{% for unit in units %}<a href="#unidad-{{ unit.number }}" class="unit-index-item unit-accent-{{ unit.accent }}"><span class="unit-index-number">{{ unit.number|stringformat:'02d' }}</span><span class="unit-index-copy"><strong>{{ unit.title }}</strong><small>{{ unit.total }} tema{{ unit.total|pluralize }}</small></span><span class="unit-index-bar" aria-hidden="true"><span style="width:{{ unit.percent }}%"></span></span></a>{% endfor %}</nav>
+{% include 'components/route_map.html' %}
 
 {% for unit in units %}
-<section class="unit-block unit-accent-{{ unit.accent }}" id="unidad-{{ unit.number }}" aria-labelledby="unit-title-{{ unit.number }}" data-testid="unit-{{ unit.number }}">
+<section class="unit-block unit-accent-{{ unit.accent }} is-{{ unit.status }}" id="unidad-{{ unit.number }}" aria-labelledby="unit-title-{{ unit.number }}" data-testid="unit-{{ unit.number }}" data-unit-status="{{ unit.status }}" style="--i:{{ forloop.counter0 }}">
   <header class="unit-head">
-    <span class="unit-badge" aria-hidden="true"><i class="bi bi-{{ unit.icon }}"></i></span>
-    <div class="unit-head-copy"><span class="eyebrow unit-eyebrow">UNIDAD {{ unit.number|stringformat:'02d' }}</span><h2 id="unit-title-{{ unit.number }}">{{ unit.title }}</h2><p>{{ unit.description }}</p></div>
-    <div class="unit-progress" aria-label="Avance de la unidad: {{ unit.finished }} de {{ unit.total }}"><span class="unit-progress-label"><strong>{{ unit.finished }}</strong>/{{ unit.total }}</span><span class="unit-progress-track" aria-hidden="true"><span style="width:{{ unit.percent }}%"></span></span></div>
+    <span class="unit-number" aria-hidden="true">{{ unit.number|stringformat:'02d' }}</span>
+    <div class="unit-head-copy">
+      <span class="eyebrow unit-eyebrow">UNIDAD {{ unit.number|stringformat:'02d' }} · SEMANAS {{ unit.first_week }}{% if unit.last_week != unit.first_week %}–{{ unit.last_week }}{% endif %}</span>
+      <h2 id="unit-title-{{ unit.number }}">{{ unit.title }}</h2>
+      <p>{{ unit.description }}</p>
+    </div>
+    <div class="unit-state">
+      <span class="state-chip state-{{ unit.status }}" data-testid="unit-{{ unit.number }}-state">{% if unit.status == 'done' %}<i class="bi bi-check-lg" aria-hidden="true"></i> Completada{% else %}<i class="bi bi-unlock" aria-hidden="true"></i> Disponible{% endif %}</span>
+      <span class="unit-progress-label"><strong>{{ unit.finished }}</strong>/{{ unit.total }} temas</span>
+      <span class="unit-progress-track" aria-hidden="true"><span style="width:{{ unit.percent }}%"></span></span>
+    </div>
   </header>
+
+  {% include 'components/unit_video.html' with video=unit.video unit=unit %}
   <ol class="week-list">{% for week in unit.weeks %}
     <li class="week-card{% if week.completed %} is-done{% endif %}" id="bloque-{{ week.week }}">
-      <div class="week-marker"><span class="week-number">{% if week.completed %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% else %}{{ forloop.counter }}{% endif %}</span></div>
+      <div class="week-marker"><span class="week-number">{% if week.completed %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% else %}{{ forloop.counter }}{% endif %}</span><small>Semana {{ week.week }}</small></div>
       <div class="week-body"><p class="week-syllabus">{{ week.title }}</p>
-        <ul class="week-topics">{% for entry in week.entries %}<li><a class="topic-link{% if entry.completed %} is-done{% endif %}" href="{{ entry.url }}"><span class="topic-state" aria-hidden="true"><i class="bi {% if entry.completed %}bi-check-circle-fill{% else %}bi-{{ entry.icon }}{% endif %}"></i></span><span class="topic-copy"><strong>{{ entry.title }}{% if entry.is_new %} <span class="topic-new">Nuevo</span>{% endif %}</strong><small>{{ entry.summary }}</small></span><span class="topic-go" aria-hidden="true">{% if entry.completed %}Repasar{% else %}Abrir{% endif %}</span>{% if entry.completed %}<span class="visually-hidden">(completado)</span>{% endif %}</a></li>{% endfor %}</ul>
+        <ul class="week-topics">{% for entry in week.entries %}<li><a class="topic-link{% if entry.completed %} is-done{% elif entry.visited %} is-visited{% endif %}" href="{{ entry.url }}" data-testid="topic-{{ entry.slug }}"><span class="topic-state" aria-hidden="true"><i class="bi {% if entry.completed %}bi-check-circle-fill{% else %}bi-{{ entry.icon }}{% endif %}"></i></span><span class="topic-copy"><strong>{{ entry.title }}</strong><small>{{ entry.summary }}</small></span><span class="topic-go">{% if entry.completed %}Repasar{% elif entry.visited %}Seguir{% else %}Abrir{% endif %}</span>{% if entry.completed %}<span class="visually-hidden">(completado)</span>{% elif entry.visited %}<span class="visually-hidden">(abierto, sin completar)</span>{% endif %}</a></li>{% endfor %}</ul>
       </div>
     </li>{% endfor %}
   </ol>
-  <section class="unit-evaluation" aria-label="Evaluación de la unidad {{ unit.number }}">{% if unit.assessment %}<div><h3>Evaluación disponible</h3><p>{{ unit.assessment.coverage }}</p></div><a class="btn btn-light" href="{{ unit.assessment.url }}">{{ unit.assessment.title }}</a>{% else %}<div><h3>Comprueba cada tema</h3><p>Las lecciones incluyen preguntas rápidas en «Comprueba». La autoevaluación completa de esta unidad todavía no está disponible.</p></div>{% endif %}</section>
+  <section class="unit-evaluation" aria-label="Autoevaluación de la unidad {{ unit.number }}" data-testid="unit-{{ unit.number }}-assessment">
+    {% if unit.assessment %}
+    <div><h3>Autoevaluación disponible</h3><p>{{ unit.assessment.coverage }}</p></div>
+    <a class="btn btn-primary" href="{{ unit.assessment.url }}" data-testid="unit-{{ unit.number }}-assessment-link">{{ unit.assessment.title }} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    {% else %}<div><h3>Comprueba cada tema</h3><p>Las lecciones incluyen preguntas rápidas en «Comprueba».</p></div>{% endif %}
+  </section>
 </section>
 {% endfor %}
 <aside class="course-support"><h2>Antes de empezar</h2><p>Si necesitas repasar funciones, derivadas, matrices o programación, consulta la <a href="{% url 'introduction' %}">introducción y los prerrequisitos</a>. Las <a href="{% url 'resources' %}">referencias y el código de ejemplo</a> están disponibles como material de apoyo.</p></aside>

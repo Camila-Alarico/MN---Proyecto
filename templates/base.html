@@ -29,6 +29,10 @@
   <link href="{% static 'css/temario.css' %}" rel="stylesheet">
   <link href="{% static 'css/feedback.css' %}" rel="stylesheet">
   <link href="{% static 'css/course-navigation.css' %}" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet">
+  <link href="{% static 'css/route.css' %}?v=20261128" rel="stylesheet">
   {% block styles %}{% endblock %}
   <script type="module" src="{% static 'js/app.js' %}?v=20261105-menu"></script>
   {% block scripts %}{% endblock %}
@@ -58,5 +62,6 @@
   <noscript><p class="alert alert-warning">Activa JavaScript para ejecutar simulaciones y ejercicios. Puedes leer la teoría sin él.</p></noscript>
   <script src="{% static 'js/navigation.js' %}"></script>
   <script src="{% static 'js/feedback.js' %}"></script>
+  <script src="{% static 'js/route.js' %}?v=20261128"></script>
 </body>
 </html>

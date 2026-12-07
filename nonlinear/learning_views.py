@@ -41,9 +41,6 @@ def activity(request, data, mode):
         raise MathInputError('Recorrido desconocido.')
     key = 'learning_practice' + ('_errores' if scope == 'errores' else '')
     state = request.session.get(key)
-    # Recupera también prácticas guardadas con la política anterior.
-    if state:
-        state['locked'] = False
     action = data.get('action', 'resume')
     if action == 'start':
         if scope == 'errores' and data.get('topic') != 'errores':

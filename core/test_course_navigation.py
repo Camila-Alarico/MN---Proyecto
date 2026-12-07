@@ -79,6 +79,9 @@ class CourseNavigationTests(TestCase):
                 self.assertRedirects(self.client.get(path), target, fetch_redirect_response=False)
 
     def test_all_topics_are_reachable_with_their_course_location(self):
+        # Con la ruta lineal solo la unidad 1 está abierta: se desbloquean las demás para recorrer todo el curso.
+        for number in range(2, 8):
+            self.client.post(f'/temario/unidad/{number}/desbloquear/')
         home = self.client.get('/')
         for entry in SEQUENCE:
             with self.subTest(topic=entry['slug']):

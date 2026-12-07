@@ -1,0 +1,12 @@
+<nav class="route-map" aria-label="Mapa de la ruta de aprendizaje" data-testid="route-map">
+  <div class="route-map-head"><span class="eyebrow">MAPA DE LA RUTA</span><p>Completada <span class="route-key is-done" aria-hidden="true"></span> · Disponible <span class="route-key is-current" aria-hidden="true"></span></p></div>
+  <ol class="rmap-steps">{% for unit in units %}
+    <li class="rmap-step unit-accent-{{ unit.accent }} is-{{ unit.status }}" style="--i:{{ forloop.counter0 }}" data-testid="route-step-{{ unit.number }}">
+      <a href="{{ unit.url }}" aria-label="Unidad {{ unit.number }}: {{ unit.title }}, {% if unit.status == 'done' %}completada{% elif unit.status == 'current' %}en curso{% else %}disponible{% endif %}">
+        <span class="rmap-step-number" aria-hidden="true">{% if unit.status == 'done' %}<i class="bi bi-check-lg"></i>{% else %}{{ unit.number }}{% endif %}</span>
+        <span class="rmap-step-copy"><strong>{{ unit.title }}</strong><small>{% if unit.status == 'done' %}Completada{% elif unit.status == 'current' %}En curso · {{ unit.finished }}/{{ unit.total }}{% else %}Disponible · {{ unit.finished }}/{{ unit.total }}{% endif %}</small></span>
+        <span class="rmap-step-bar" aria-hidden="true"><span style="width:{{ unit.percent }}%"></span></span>
+      </a>
+    </li>{% endfor %}
+  </ol>
+</nav>

@@ -86,10 +86,22 @@ button?.addEventListener('click', async () => {
     rail?.classList.toggle('is-done', completed);
     const current = document.querySelector('.sidebar-unit[aria-current]');
     if (current) {
-      current.querySelector('.sidebar-unit-count').textContent = `${result.unit_finished}/${result.unit_total}`;
+      current.querySelector('.sidebar-unit-count').textContent = `${Math.round(result.unit_finished / result.unit_total * 100)} %`;
       current.querySelector('.sidebar-unit-bar > span').style.width = `${result.unit_finished / result.unit_total * 100}%`;
+      current.classList.toggle('is-done', Boolean(result.unit_complete));
     }
     feedback()?.toast(result.message, completed ? 'success' : 'info');
+    if (result.unlocked_unit) {
+      const unlocked = result.unlocked_unit;
+      setTimeout(() => {
+        const toast = feedback()?.toast(`¡Unidad ${unlocked.number} · ${unlocked.title} desbloqueada!`, 'success', 9000);
+        if (toast) {
+          const link = Object.assign(document.createElement('a'), {href: unlocked.url, textContent: 'Ir a la unidad', className: 'fx-toast-link'});
+          toast.insertBefore(link, toast.querySelector('button'));
+        }
+        box.classList.add('is-unlocking');
+      }, 700);
+    }
   } catch (error) {
     feedback()?.toast(error.message, 'error');
   } finally { button.disabled = false; }

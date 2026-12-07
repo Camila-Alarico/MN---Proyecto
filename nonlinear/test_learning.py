@@ -148,35 +148,6 @@ class GuidedLearningTests(TestCase):
         correct = learning.check_practice(state, {'id': state['id'], 'step': 4, 'relative': .02, 'percentage': 2, 'decision': 'no'})
         self.assertTrue(correct['correct'])
 
-    def test_error_step_three_accepts_an_intermediate_signed_difference(self):
-        """Punto intermedio: v − ṽ con signo se valida por campo antes del error absoluto."""
-        state = learning.start_practice('errores')
-        state.update(variant=1, step=3, values={})
-        data = learning.case(state)
-        signed, absolute = learning.signed_difference(data), learning.absolute_error(data)
-        self.assertLess(signed, 0)  # la variante 1 tiene referencia negativa: el signo importa
-        public = learning.public_practice(state)
-        self.assertEqual([item['key'] for item in public['fields']], ['diff', 'x'])
-        payload = {'id': state['id'], 'step': 3}
-        both_wrong = learning.check_practice(state, {**payload, 'diff': -signed, 'x': absolute})
-        self.assertEqual([c['field'] for c in both_wrong['checks']], ['diff', 'x'])
-        self.assertEqual([c['correct'] for c in both_wrong['checks']], [False, True])
-        self.assertIn('valor absoluto', both_wrong['checks'][0]['message'])
-        self.assertEqual(state['step'], 3)                        # un campo incorrecto no deja avanzar
-        wrong_x = learning.check_practice(state, {**payload, 'diff': signed, 'x': signed})
-        self.assertEqual([c['correct'] for c in wrong_x['checks']], [True, False])
-        self.assertIn('diferencia con signo ya validada', wrong_x['checks'][1]['message'])
-        ok = learning.check_practice(state, {**payload, 'diff': signed, 'x': absolute})
-        self.assertTrue(ok['correct'])
-        self.assertEqual((state['step'], state['values']['x']), (4, absolute))
-
-    def test_error_step_three_still_works_without_the_intermediate_field(self):
-        state = learning.start_practice('errores')
-        state.update(variant=1, step=3, values={})
-        ok = learning.check_practice(state, {'id': state['id'], 'step': 3, 'x': learning.absolute_error(learning.case(state))})
-        self.assertTrue(ok['correct'])
-        self.assertEqual([c['field'] for c in ok['checks']], ['x'])
-
     def test_public_error_step_gives_formula_without_final_answers(self):
         state = learning.start_practice('errores')
         state.update(variant=2, step=4, values={'x': .5})

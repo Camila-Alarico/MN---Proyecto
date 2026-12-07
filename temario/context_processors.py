@@ -1,7 +1,5 @@
 from django.urls import reverse
-from django.utils.functional import SimpleLazyObject
 
-from assessment.scoring import course_score
 from nonlinear.practice_bank import TOPICS as PRACTICE_TOPICS
 from .views import units_context
 
@@ -20,9 +18,6 @@ def temario(request):
     current = next((unit for unit in units if entry and unit['number'] == entry['unit']), None)
     position = entries.index(entry) if entry else None
     return {
-        # Puntaje de las autoevaluaciones (assessment/scoring.py): distinto del avance por temas. Se calcula solo si
-        # una plantilla lo imprime y sin crear sesión para quien aún no hizo nada.
-        'course_score': SimpleLazyObject(lambda: course_score(request.user, request.session.session_key)),
         'temario_units': units, 'temario_total': total, 'temario_finished': finished,
         'temario_percent': round(finished / total * 100) if total else 0,
         'temario_unit': current, 'course_entry': entry,

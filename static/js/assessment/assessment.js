@@ -42,17 +42,29 @@ function show(state, {resumed = false, restarted = false} = {}) {
 
 function header(q) {
   const top = node('div', 'activity-top');
-  // Problemas por etapas: «Problema 2 de 3 · Etapa 3 de 5». Los intentos antiguos con preguntas sueltas conservan «Pregunta».
-  const where = q.type === 'steps'
-    ? `Problema ${q.index + 1} de ${q.total} · Etapa ${Math.min(q.steps.current + 1, q.steps.count)} de ${q.steps.count}`
-    : `Pregunta ${q.index + 1} · ${q.phase}`;
-  top.append(node('span', 'eyebrow', `${where} · ${q.source.title}`));
+  top.append(node('span', 'eyebrow', `Pregunta ${q.index + 1} · ${q.phase} · ${q.source.title}`));
   return [top];
 }
 
 function renderQuestion(q, note = null, outcome = null) {
   const keepBanners = [...work.querySelectorAll('.assess-banner')];
   work.replaceChildren(...keepBanners, ...header(q));
+  const controls = node('div', 'activity-actions assess-attempt-controls');
+  const skip = node('button', 'btn btn-light', 'Saltar pregunta'); skip.type = 'button';
+  skip.addEventListener('click', async () => {
+    busy(skip, true, 'Saltando…');
+    const next = await call({action: 'skip'});
+    busy(skip, false);
+    if (next) show(next);
+  });
+  const exit = node('button', 'btn btn-light', 'Salir de la autoevaluación'); exit.type = 'button';
+  exit.addEventListener('click', async () => {
+    busy(exit, true, 'Saliendo…');
+    const result = await call({action: 'exit'});
+    if (result?.success) { attemptId = null; window.location.assign(result.redirect || '/evaluacion/'); }
+    else busy(exit, false);
+  });
+  controls.append(skip, exit); work.append(controls);
   const card = node('section', 'activity-card assess-card');
   const title = node('h2', '', q.type === 'steps' ? q.steps.intro : q.prompt); title.tabIndex = -1;
   card.append(title);
@@ -147,7 +159,7 @@ function renderSteps(card, q, note, outcome) {
     const li = node('li', `is-${item.status}`);
     const head = node('div', 'step-label-line'); head.append(node('span', '', item.label));
     if (item.status === 'locked') {
-      head.append(node('span', '', 'Se desbloquea al completar el paso anterior.')); li.setAttribute('aria-disabled', 'true'); li.append(head);
+      head.append(node('span', '', 'Paso pendiente. Puedes saltar la pregunta completa si lo prefieres.')); li.setAttribute('aria-disabled', 'true'); li.append(head);
     } else {
       li.append(head, node('p', 'step-prompt', item.prompt));
       if (item.status === 'done') li.append(node('p', 'step-value', `${item.revealed ? '✗ Respuesta: ' : '✓ '}${item.shown}`));
@@ -196,14 +208,9 @@ function renderFinal(state) {
   card.append(node('span', 'eyebrow', `RESULTADO · ${state.scope_title}`));
   const title = node('h2', '', state.passed ? 'Alcanzaste la meta de este intento' : 'Todavía hay temas por repasar'); title.tabIndex = -1; card.append(title);
   card.append(node('p', 'assess-score', `${state.percent} % de respuestas correctas`));
-  card.append(node('p', '', `Meta de aprobación: ${state.pass_percent} %. Cada etapa vale 1, 0.5 o 0.25 puntos según el intento en que aciertes, y 0 si hubo que mostrar la respuesta.`));
-  if (state.cumulative && state.cumulative.percent !== null) {
-    const link = node('a', '', 'Ver mi avance'); link.href = '/avance/';
-    const line = node('p', 'assess-banner', `Puntaje acumulado del curso: ${state.cumulative.percent} % (${state.cumulative.taken} de ${state.cumulative.available} unidades evaluables rendidas). `);
-    line.append(link); card.append(line);
-  }
+  card.append(node('p', '', `Meta de aprobación: ${state.pass_percent} %. Las preguntas abiertas se valoran mediante una rúbrica de conceptos.`));
   if (state.wrong) {
-    const open = node('button', 'btn btn-light', `Ver solo los problemas que fallé (${state.wrong})`); open.type = 'button';
+    const open = node('button', 'btn btn-light', `Ver solo las preguntas que fallé (${state.wrong})`); open.type = 'button';
     open.addEventListener('click', async () => {
       busy(open, true, 'Cargando…');
       const result = await call({action: 'review'});
@@ -211,7 +218,7 @@ function renderFinal(state) {
       if (result) renderReview(result, state);
     });
     card.append(open);
-  } else card.append(node('p', 'assess-banner', 'No fallaste ningún problema en este intento.'));
+  } else card.append(node('p', 'assess-banner', 'No fallaste ninguna pregunta en este intento.'));
   const actions = node('div', 'activity-actions');
   const again = node('button', 'btn btn-primary', 'Elegir módulo / comenzar otro intento'); again.type = 'button';
   again.addEventListener('click', () => {attemptId = null; work.hidden = true; startPanel.hidden = false; fail(''); document.getElementById('start-assessment').focus();});
@@ -225,13 +232,13 @@ function renderReview(data, finalState) {
   const head = node('section', 'activity-card');
   head.append(node('span', 'eyebrow', 'REVISIÓN · SOLO LO QUE FALLASTE'));
   const title = node('h2', '', `${data.wrong} respuestas para repasar`); title.tabIndex = -1; head.append(title);
-  head.append(node('p', '', 'Cada tarjeta muestra tu respuesta, la respuesta correcta y la explicación. Lo que acertaste no aparece.'));
+  head.append(node('p', '', 'Cada tarjeta muestra tu respuesta, la respuesta correcta y la explicación. Las preguntas que acertaste no aparecen.'));
   const back = node('button', 'btn btn-light', '← Volver al resultado'); back.type = 'button';
   back.addEventListener('click', () => {work.replaceChildren(); renderFinal(finalState);});
   head.append(back); work.append(head);
   data.review.forEach(item => {
     const box = node('article', 'review-item');
-    box.append(node('span', 'eyebrow', `${item.type === 'steps' ? 'Problema' : 'Pregunta'} ${item.index} · ${item.phase} · ${item.topic}${item.subtopic ? ' · ' + item.subtopic : ''} · ${Math.round(item.score * 100)} %`));
+    box.append(node('span', 'eyebrow', `Pregunta ${item.index} · ${item.phase} · ${item.topic}${item.subtopic ? ' · ' + item.subtopic : ''} · ${Math.round(item.score * 100)} %`));
     box.append(node('h3', '', item.prompt));
     if (item.type === 'multi') {
       item.options.forEach(option => {
@@ -268,9 +275,13 @@ function renderReview(data, finalState) {
 }
 
 // --- Arranque ----------------------------------------------------------------------------------------------
-document.getElementById('start-assessment').addEventListener('click', async event => {
+const startButton = document.getElementById('start-assessment');
+document.querySelectorAll('input[name="scope"]').forEach(input => input.addEventListener('change', () => fail('')));
+
+startButton.addEventListener('click', async event => {
   const button = event.currentTarget;
-  const scope = document.querySelector('input[name=scope]:checked')?.value;
+  const chosen = document.querySelector('input[name=scope]:checked');
+  const scope = chosen?.value;
   busy(button, true, 'Preparando…');
   const state = await call({action: 'start', scope});
   busy(button, false);

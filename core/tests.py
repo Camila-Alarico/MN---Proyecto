@@ -9,6 +9,12 @@ from nonlinear.models import CalculationHistory
 from .models import StudyNote, UserProgress
 
 
+
+def unlock_all_units(client):
+    """La ruta lineal solo abre la unidad 1; estas pruebas recorren todo el curso."""
+    for number in range(2, 8):
+        client.post(f'/temario/unidad/{number}/desbloquear/')
+
 class RegisterTests(TestCase):
     def test_register_requires_email_and_adopts_guest_progress(self):
         session = self.client.session
@@ -127,7 +133,7 @@ class NavigationTests(TestCase):
         for unit in UNITS:
             self.assertContains(response, unit['title'])
         self.assertNotContains(response, 'Sin notificaciones nuevas')
-        self.assertNotContains(response, 'bi-lock')
+        self.assertNotContains(response, 'coming-soon')
         self.assertContains(response, 'integrity="sha384-')
 
 
@@ -176,6 +182,7 @@ class ConsolidatedRoutingTests(TestCase):
         self.assertRedirects(response, '/ecuaciones-no-lineales/biseccion/', status_code=301, fetch_redirect_response=False)
 
     def test_canonical_method_url_is_used_and_legacy_alias_is_not(self):
+        unlock_all_units(self.client)
         response = self.client.get('/')
         self.assertContains(response, 'href="/ecuaciones-no-lineales/biseccion/"')
         self.assertNotContains(response, 'href="/ecuaciones-no-lineales/laboratorio/"')
@@ -311,6 +318,7 @@ class LearningRouteTests(TestCase):
     """La barra lateral muestra una ruta corta por módulo; los métodos se eligen dentro del simulador."""
 
     def test_course_groups_root_topics_in_unit_two(self):
+        unlock_all_units(self.client)
         response = self.client.get('/')
         self.assertContains(response, 'id="unidad-2"')
         for slug in ('biseccion', 'newton', 'secante', 'regla-falsa', 'raices-multiples'):
@@ -318,6 +326,7 @@ class LearningRouteTests(TestCase):
         self.assertEqual(len(response.context['route_topics']), 6)
 
     def test_module_two_route_groups_direct_and_iterative(self):
+        unlock_all_units(self.client)
         response = self.client.get('/')
         self.assertContains(response, 'Eliminación gaussiana')
         self.assertContains(response, 'Gauss-Seidel')

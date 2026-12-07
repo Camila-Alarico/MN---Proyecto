@@ -530,7 +530,7 @@ export function heatExplicit({nodes = 11, lambda = 0.4, steps = 40, left = 0, ri
   return {x, history, lambda, stable: lambda <= 0.5 + 1e-12, grew: peak > start * 1.0001};
 }
 /** Ecuación de Laplace en una placa con el método de Liebmann (Gauss-Seidel con sobrerrelajación). */
-export function laplacePlate({size = 12, top = 100, bottom = 0, left = 75, right = 50, relaxation = 1.5, tolerance = 1e-6, maxIterations = 2000} = {}) {
+export function laplacePlate({size = 12, top = 100, bottom = 0, left = 75, right = 50, relaxation = 1.5, tolerance = 1e-4, maxIterations = 2000} = {}) {
   const grid = Array.from({length: size}, () => new Array(size).fill((top + bottom + left + right) / 4));
   for (let i = 0; i < size; i++) { grid[0][i] = bottom; grid[size - 1][i] = top; grid[i][0] = left; grid[i][size - 1] = right; }
   grid[0][0] = (bottom + left) / 2; grid[0][size - 1] = (bottom + right) / 2;

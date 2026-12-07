@@ -3,6 +3,7 @@ from linear.catalog import TOPIC_SLUGS as LINEAR_SLUGS, TOPICS as LINEAR_TOPICS
 from nonlinear.catalog import TOPICS
 from temario.catalog import LESSON_SLUGS
 
+from .learning_state import ROUTE_MODULE, UNLOCKED_KEY, VISITED_KEY, VISITED_PERCENT, module_for
 from .models import UserProgress
 
 SESSION_TOPICS_KEY = 'completed_topics'
@@ -31,4 +32,12 @@ def adopt_session_progress(request, user):
         created += was_created
     if topics:
         request.session.pop(SESSION_TOPICS_KEY, None)
+    # Temas abiertos y unidades desbloqueadas a mano también pasan a la cuenta.
+    for topic in request.session.pop(VISITED_KEY, []):
+        if topic in VALID_TOPICS:
+            UserProgress.objects.get_or_create(user=user, module=module_for(topic), topic=topic,
+                                               defaults={'progress_percentage': VISITED_PERCENT})
+    for number in request.session.pop(UNLOCKED_KEY, []):
+        UserProgress.objects.update_or_create(user=user, module=ROUTE_MODULE, topic=f'unidad-{int(number)}',
+                                              defaults={'progress_percentage': 100, 'completed': True})
     return created

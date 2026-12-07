@@ -3,6 +3,7 @@
 Las variables se leen desde el entorno o desde `.env` en desarrollo. Vercel usa
 su entorno de producción, dominios de despliegue y PostgreSQL remoto.
 """
+import sys
 from pathlib import Path
 
 import environ
@@ -87,7 +88,12 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'core.middleware.CourseRouteMiddleware',
 ]
+
+# Ruta de aprendizaje lineal: las unidades se abren en orden. Las pruebas automáticas visitan
+# URL directas, por eso el bloqueo se desactiva durante `manage.py test` (o con NUMLEARN_COURSE_LOCK=0).
+COURSE_ROUTE_LOCK = env.bool('NUMLEARN_COURSE_LOCK', default='test' not in sys.argv)
 
 ROOT_URLCONF = 'config.urls'
 

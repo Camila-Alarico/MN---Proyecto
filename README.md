@@ -4,7 +4,7 @@
 
 ## Organización actual del curso
 
-La página `/` es el único índice: siete unidades. El menú principal
+La página `/` es el único índice: seis unidades y 16 semanas. El menú principal
 contiene **Curso** y **Mi avance** (`/avance/`, también disponible para invitados).
 Cada tema conserva su URL y reúne sus actividades. Los índices antiguos de
 temario, teoría y módulos redirigen al curso o a la unidad correspondiente.
@@ -15,33 +15,14 @@ referencias positivas/negativas/cero, tolerancia, gráfica, decimales,
 sustitución numérica y ambas animaciones. Las prácticas enlazadas desde un tema
 se filtran en el servidor para mostrar únicamente sus ejercicios.
 
-Cada unidad indica el alcance de su evaluación. Errores (unidad 1), raíces
-(unidad 3) y sistemas lineales (unidad 4) tienen bancos disponibles; las unidades
-2, 5, 6 y 7 todavía no tienen autoevaluación completa. La evaluación de raíces
-(`alcance=unidad-2`, clave histórica de la URL) excluye preguntas del banco de errores.
-
-**La evaluación es por etapas.** Cada intento son problemas con etapas
-encadenadas (3 o 4 según el alcance): el servidor valida cada etapa y no habilita
-la siguiente hasta acertarla o agotar 3 intentos (entonces se muestra la respuesta).
-Cada etapa vale 1, 0.5 o 0.25 puntos según el intento en que se acierta, y 0 si hubo
-que mostrar la respuesta. Los intentos antiguos con preguntas sueltas siguen
-mostrándose y corrigiéndose.
+Cada unidad indica el alcance de su evaluación. Errores, raíces y sistemas
+lineales tienen bancos disponibles; las unidades 4–6 conservan sus preguntas
+rápidas y todavía no tienen autoevaluación completa. La evaluación de raíces
+(`alcance=unidad-2`) excluye preguntas del banco de errores.
 
 El avance representa temas marcados como completados, no calificaciones.
 Se guarda en la sesión del invitado y se traslada a la cuenta al iniciar sesión,
 incluidas las lecciones nuevas del temario.
-
-**Puntaje acumulado (aparte del avance).** `assessment/scoring.py`: el puntaje de
-una unidad es su mejor intento terminado (puntos ÷ problemas × 100); el acumulado es
-el promedio simple de las unidades con autoevaluación que ya se rindieron. Las
-unidades sin autoevaluación no suman ni restan, las pendientes no cuentan como cero
-y las evaluaciones conjuntas (`modulo-1`, `curso`) no se incluyen. Se muestra en
-«Mi avance», en el menú lateral y al terminar una evaluación. No requiere migraciones:
-se calcula con los intentos guardados. Los intentos de invitado quedan asociados a su
-navegador y no se trasladan a la cuenta al iniciar sesión.
-
-En la práctica de errores, el paso 3 pide un dato intermedio, la diferencia con signo
-`v − ṽ`, antes del error absoluto; cada campo se valida por separado.
 
 ## Publicación en Vercel
 
@@ -285,6 +266,36 @@ cambiar de método conservando los datos; todas las URL canónicas, el historial
 mantienen. Cada método incluye un **ejercicio resuelto** con valores a seis decimales y un botón
 para reproducirlo en el simulador (`ROUTE`, `FAMILIES` y `WORKED_EXAMPLES` en `nonlinear/catalog.py`
 y `linear/catalog.py`).
+
+## Ruta lineal del curso, bloqueo de autoevaluaciones y videos
+
+Revisión del 28/11/2026 (parche `numlearn-ruta-aprendizaje.patch`):
+
+- **Ruta lineal.** La portada muestra «Continuar donde lo dejaste», el mapa de la ruta (7 pasos con
+  estado completada / en curso / disponible / bloqueada) y las unidades. Solo la unidad 1 está abierta al
+  inicio; la unidad N se abre al completar el 100 % de la N−1. Cada unidad bloqueada ofrece «Desbloquear
+  de todas formas» (`POST /temario/unidad/<n>/desbloquear/`), que la marca como «desbloqueada a mano».
+  La lógica vive en `temario/route.py` y `core/learning_state.py`; `core/middleware.py` registra cada tema
+  abierto y redirige a la portada si el tema pertenece a una unidad bloqueada. El bloqueo se desactiva con
+  `NUMLEARN_COURSE_LOCK=0` (y automáticamente en `manage.py test`), porque las pruebas visitan URL directas.
+- **Autoevaluación solo de lo estudiado.** El botón de autoevaluación de una unidad queda deshabilitado
+  hasta haber abierto todos sus temas; `/evaluacion/` deshabilita los alcances pendientes y la API rechaza
+  `start` con la lista de temas por abrir. Las unidades 2, 5, 6 y 7 tienen ahora autoevaluación propia
+  (`/temario/unidad/<n>/evaluacion/`) construida con las preguntas de sus lecciones.
+- **Contenido.** Cada lección suma dos preguntas de comprobación (`temario/lessons/quiz_extra.py`): 4 por
+  lección, 60 en total.
+- **Video introductorio por unidad.** `temario/videos.py` contiene título, resumen del caso real y el
+  `drive_id` del video en Google Drive (reproductor incrustado con `/preview`; `youtube_id` como
+  alternativa). Los siete videos están cargados; guiones y enlaces en `docs/GUIONES_VIDEOS.md`.
+- **Rediseño.** `static/css/route.css` (fondo crema, bloques de color sólido por unidad, bordes gruesos,
+  sombras duras, barra lateral clara, tipografía Bricolage Grotesque para títulos) y `static/js/route.js`
+  (confirmación de desbloqueo, avisos emergentes, animación de llegada a la unidad). La unidad 6 pasa del
+  acento `rose` (repetido con la unidad 1) a `magenta`.
+- **Correcciones.** Títulos de los alcances de evaluación alineados con la numeración real del curso
+  (unidades 3 y 4); la portada y «Continuar» ya no proponen temas de unidades bloqueadas; el avance de la
+  barra lateral se actualiza al completar una lección; «Marcar este tema como completado» muestra un aviso
+  en vez de recargar en silencio; el progreso de invitado (temas abiertos y desbloqueos) pasa a la cuenta
+  al iniciar sesión.
 
 ## Uso del laboratorio
 

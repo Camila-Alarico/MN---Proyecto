@@ -82,7 +82,7 @@ UNITS = [
     },
     {
         'number': 6, 'slug': 'integracion-y-derivacion', 'title': 'Integración y derivación numérica',
-        'icon': 'bar-chart-steps', 'accent': 'rose',
+        'icon': 'bar-chart-steps', 'accent': 'magenta',
         'description': 'Aproximar áreas y pendientes cuando la función solo se conoce por puntos o es difícil de tratar.',
         'weeks': [
             {'week': 12, 'title': 'Reglas de Simpson y trapezoidal. Integración numérica en un dominio bidimensional. '
